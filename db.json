@@ -24,10 +24,10 @@
   "exercises": [
     {
       "name": "Panca piana",
+      "muscleGroupId": "1",
       "sets": 4,
       "reps": 8,
       "weightKg": 60,
-      "muscleGroupId": "1",
       "id": "1"
     },
     {

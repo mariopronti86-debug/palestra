@@ -120,9 +120,18 @@ const ExerciseForm = ({ muscleGroups, defaultValues, onSubmit, onCancel }: Exerc
                 placeholder="Nome esercizio"
                 value={formState.values.name}
                 onChange={(e) => {
+                    const nextValue = e.target.value;
+                    const trimmed = nextValue.trim();
+                    const nameValid =
+                        trimmed.length >= 3 && /^[\p{L}\p{N} ]+$/u.test(trimmed);
+
                     setFormState(prev => ({
                         ...prev,
-                        values: { ...prev.values, name: e.target.value },
+                        values: { ...prev.values, name: nextValue },
+                        errors: {
+                            ...prev.errors,
+                            name: nameValid ? [] : prev.errors.name,
+                        },
                     }));
                 }}
             />
@@ -212,7 +221,7 @@ const ExerciseForm = ({ muscleGroups, defaultValues, onSubmit, onCancel }: Exerc
                     {defaultValues ? "Salva modifiche" : "Aggiungi esercizio"}
                 </Button>
 
-                {onCancel && (
+                {defaultValues && (
                     <Button
                         type="button"
                         disabled={formState.isSubmitting}
