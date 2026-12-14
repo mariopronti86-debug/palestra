@@ -1,8 +1,6 @@
 import { createContext, use, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import type { Exercise } from "../data/exercise";
 
-// come SongContext in playlist: il context tiene solo lo stato condiviso tra le pagine,
-// le richieste al server le fa ogni pagina con fetch
 type WorkoutContextType = {
     exercises: Exercise[],
     setExercises: Dispatch<SetStateAction<Exercise[]>>
@@ -18,8 +16,7 @@ type WorkoutProviderProps = {
 
 const WorkoutProvider = ({ children }: WorkoutProviderProps) => {
     const [exercises, setExercises] = useState<Exercise[]>([]);
-    // l'allenamento tiene gli esercizi interi (non gli id): la lista in home cambia con la ricerca,
-    // l'allenamento no
+
     const [workout, setWorkout] = useState<Exercise[]>([]);
 
     return (

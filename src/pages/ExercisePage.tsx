@@ -23,7 +23,6 @@ const ExercisePage = () => {
         loadData()
     }, [id]);
 
-    // come SongPage: la pagina chiede da sola al server l'esercizio (e i gruppi per la tendina)
     async function loadData() {
         setStatus('loading');
         try {

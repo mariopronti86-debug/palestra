@@ -11,7 +11,6 @@ import { env } from "../utils/env";
 
 const placeholder: Exercise = { id: "", name: "", sets: 0, reps: 0, weightKg: 0, muscleGroupId: "" };
 
-// un solo stato per il caricamento: non può essere "loading" e "error" insieme
 type Status = 'loading' | 'error' | 'success';
 
 function HomePage() {

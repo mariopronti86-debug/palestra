@@ -12,7 +12,6 @@ type ExerciseFormProps = {
     onCancel?: () => void;
 }
 
-// i numeri li tengo come stringhe finché non valido: così "vuoto" e "0" sono diversi
 type FormValues = {
     name: string;
     sets: string;
@@ -106,11 +105,9 @@ const ExerciseForm = ({ muscleGroups, defaultValues, onSubmit, onCancel }: Exerc
             setSubmitError('Salvataggio non riuscito, riprova.');
             setIsSubmitting(false);
         }
-        // se va bene navigate cambia pagina, quindi isSubmitting può restare true
     }
 
     return (
-        // noValidate: niente messaggi del browser, uso i miei
         <form onSubmit={handleSubmit} noValidate className="mb-8 flex flex-col gap-4">
             <input
                 className={inputClass}
