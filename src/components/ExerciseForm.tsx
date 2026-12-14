@@ -10,7 +10,7 @@ type ExerciseFormProps = {
     defaultValues?: Exercise;
     onSubmit: (data: ExerciseInput) => Promise<void>;
     onCancel?: () => void;
-}
+};
 
 type FormValues = {
     name: string;
@@ -18,42 +18,52 @@ type FormValues = {
     reps: string;
     weightKg: string;
     muscleGroupId: string;
-}
+};
 
-type FormErrors = Partial<Record<keyof FormValues, string>>;
+type FormErrors = {
+    name?: string[];
+    sets?: string[];
+    reps?: string[];
+    weightKg?: string[];
+    muscleGroupId?: string[];
+};
 
 function validate(values: FormValues): FormErrors {
     const errors: FormErrors = {};
 
     const name = values.name.trim();
     if (!name) {
-        errors.name = 'Il nome è obbligatorio';
-    } else if (!/^[\p{L}\p{N} ]+$/u.test(name)) {
-        // solo lettere (anche accentate), numeri e spazi
-        errors.name = 'Il nome non può contenere caratteri speciali';
-    } else if (name.length < 3) {
-        errors.name = 'Il nome deve avere almeno 3 caratteri';
+        errors.name = ["Il nome è obbligatorio"];
+    } else {
+        const nameErrors: string[] = [];
+        if (name.length < 3) {
+            nameErrors.push("Il nome deve avere almeno 3 caratteri");
+        }
+        if (!/^[\p{L}\p{N} ]+$/u.test(name)) {
+            nameErrors.push("Il nome non può contenere caratteri speciali");
+        }
+        if (nameErrors.length > 0) errors.name = nameErrors;
     }
 
     const sets = Number(values.sets);
-    if (values.sets.trim() === '' || !Number.isInteger(sets) || sets <= 0) {
-        errors.sets = 'Le serie devono essere un numero intero maggiore di 0';
+    if (values.sets.trim() === "" || !Number.isInteger(sets) || sets <= 0) {
+        errors.sets = ["Le serie devono essere un numero intero maggiore di 0"];
     }
 
     const reps = Number(values.reps);
-    if (values.reps.trim() === '' || !Number.isInteger(reps) || reps <= 0) {
-        errors.reps = 'Le ripetizioni devono essere un numero intero maggiore di 0';
+    if (values.reps.trim() === "" || !Number.isInteger(reps) || reps <= 0) {
+        errors.reps = ["Le ripetizioni devono essere un numero intero maggiore di 0"];
     }
 
     const weightKg = Number(values.weightKg);
-    if (values.weightKg.trim() === '' || Number.isNaN(weightKg)) {
-        errors.weightKg = 'Inserisci il peso (0 per il corpo libero)';
+    if (values.weightKg.trim() === "" || Number.isNaN(weightKg)) {
+        errors.weightKg = ["Inserisci il peso (0 per il corpo libero)"];
     } else if (weightKg < 0) {
-        errors.weightKg = 'Il peso non può essere negativo';
+        errors.weightKg = ["Il peso non può essere negativo"];
     }
 
     if (!values.muscleGroupId) {
-        errors.muscleGroupId = 'Scegli un gruppo muscolare';
+        errors.muscleGroupId = ["Scegli un gruppo muscolare"];
     }
 
     return errors;
@@ -61,12 +71,12 @@ function validate(values: FormValues): FormErrors {
 
 function toFormValues(exercise?: Exercise): FormValues {
     return {
-        name: exercise?.name ?? '',
-        sets: exercise ? String(exercise.sets) : '',
-        reps: exercise ? String(exercise.reps) : '',
-        weightKg: exercise ? String(exercise.weightKg) : '',
-        muscleGroupId: exercise?.muscleGroupId ?? '',
-    }
+        name: exercise?.name || "",
+        sets: exercise ? String(exercise.sets) : "",
+        reps: exercise ? String(exercise.reps) : "",
+        weightKg: exercise ? String(exercise.weightKg) : "",
+        muscleGroupId: exercise?.muscleGroupId || "",
+    };
 }
 
 const inputClass = "bg-gray-200 rounded-full w-full py-2 px-4";
@@ -75,18 +85,17 @@ const ExerciseForm = ({ muscleGroups, defaultValues, onSubmit, onCancel }: Exerc
     const [values, setValues] = useState<FormValues>(toFormValues(defaultValues));
     const [errors, setErrors] = useState<FormErrors>({});
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [submitError, setSubmitError] = useState('');
+    const [submitError, setSubmitError] = useState("");
 
     function setField(field: keyof FormValues, value: string) {
         const newValues = { ...values, [field]: value };
         setValues(newValues);
-        // ricontrollo subito questo campo: il messaggio compare e sparisce mentre scrivo
-        setErrors(prev => ({ ...prev, [field]: validate(newValues)[field] }));
+        setErrors((prev) => ({ ...prev, [field]: validate(newValues)[field] }));
     }
 
-    async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        setSubmitError('');
+        setSubmitError("");
 
         const newErrors = validate(values);
         setErrors(newErrors);
@@ -101,8 +110,13 @@ const ExerciseForm = ({ muscleGroups, defaultValues, onSubmit, onCancel }: Exerc
                 weightKg: Number(values.weightKg),
                 muscleGroupId: values.muscleGroupId,
             });
+            if (!defaultValues) {
+                setValues(toFormValues());
+                setErrors({});
+            }
         } catch {
-            setSubmitError('Salvataggio non riuscito, riprova.');
+            setSubmitError("Salvataggio non riuscito, riprova.");
+        } finally {
             setIsSubmitting(false);
         }
     }
@@ -113,39 +127,49 @@ const ExerciseForm = ({ muscleGroups, defaultValues, onSubmit, onCancel }: Exerc
                 className={inputClass}
                 placeholder="Nome esercizio"
                 value={values.name}
-                onChange={e => setField('name', e.target.value)}
+                onChange={(e) => setField("name", e.target.value)}
             />
-            {errors.name && <p className="text-red-500 text-xs">{errors.name}</p>}
+            {errors.name?.map((error, i) => (
+                <p key={i} className="text-red-500 text-xs">{error}</p>
+            ))}
 
             <select
                 className={inputClass}
                 value={values.muscleGroupId}
-                onChange={e => setField('muscleGroupId', e.target.value)}
+                onChange={(e) => setField("muscleGroupId", e.target.value)}
             >
                 <option value="">Gruppo muscolare...</option>
-                {muscleGroups.map(group =>
-                    <option key={group.id} value={group.id}>{group.name}</option>
-                )}
+                {muscleGroups.map((group) => (
+                    <option key={group.id} value={group.id}>
+                        {group.name}
+                    </option>
+                ))}
             </select>
-            {errors.muscleGroupId && <p className="text-red-500 text-xs">{errors.muscleGroupId}</p>}
+            {errors.muscleGroupId?.map((error, i) => (
+                <p key={i} className="text-red-500 text-xs">{error}</p>
+            ))}
 
             <input
                 className={inputClass}
                 placeholder="Serie"
                 type="number"
                 value={values.sets}
-                onChange={e => setField('sets', e.target.value)}
+                onChange={(e) => setField("sets", e.target.value)}
             />
-            {errors.sets && <p className="text-red-500 text-xs">{errors.sets}</p>}
+            {errors.sets?.map((error, i) => (
+                <p key={i} className="text-red-500 text-xs">{error}</p>
+            ))}
 
             <input
                 className={inputClass}
                 placeholder="Ripetizioni per serie"
                 type="number"
                 value={values.reps}
-                onChange={e => setField('reps', e.target.value)}
+                onChange={(e) => setField("reps", e.target.value)}
             />
-            {errors.reps && <p className="text-red-500 text-xs">{errors.reps}</p>}
+            {errors.reps?.map((error, i) => (
+                <p key={i} className="text-red-500 text-xs">{error}</p>
+            ))}
 
             <input
                 className={inputClass}
@@ -153,30 +177,36 @@ const ExerciseForm = ({ muscleGroups, defaultValues, onSubmit, onCancel }: Exerc
                 type="number"
                 step="any"
                 value={values.weightKg}
-                onChange={e => setField('weightKg', e.target.value)}
+                onChange={(e) => setField("weightKg", e.target.value)}
             />
-            {errors.weightKg && <p className="text-red-500 text-xs">{errors.weightKg}</p>}
+            {errors.weightKg?.map((error, i) => (
+                <p key={i} className="text-red-500 text-xs">{error}</p>
+            ))}
 
             {submitError && <p className="text-red-500 text-sm font-semibold">{submitError}</p>}
 
             <div className="flex gap-4">
                 <Button disabled={isSubmitting} className="w-fit">
                     <MorphIcon
-                        className={cn(isSubmitting && 'animate-spin')}
+                        className={cn(isSubmitting && "animate-spin")}
                         icon={isSubmitting ? Loader2 : defaultValues ? Save : Plus}
                     />
-                    {defaultValues ? 'Salva modifiche' : 'Aggiungi esercizio'}
+                    {defaultValues ? "Salva modifiche" : "Aggiungi esercizio"}
                 </Button>
 
-                {onCancel &&
+                {onCancel && (
                     <Button
                         type="button"
                         disabled={isSubmitting}
                         onClick={onCancel}
-                        variant="tertiary">Annulla</Button>}
+                        variant="tertiary"
+                    >
+                        Annulla
+                    </Button>
+                )}
             </div>
         </form>
-    )
-}
+    );
+};
 
-export default ExerciseForm
+export default ExerciseForm;
