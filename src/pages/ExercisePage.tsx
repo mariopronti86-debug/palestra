@@ -73,7 +73,7 @@ const ExercisePage = () => {
                             <ArrowLeft />
                         </Button>
                     </Link>
-                    <h1 className="font-bold text-4xl">{exercise?.name ?? "Esercizio"}</h1>
+                    <h1 className="font-bold text-4xl">{exercise?.name || "Esercizio"}</h1>
                 </div>
 
                 {status === 'loading' && <Loader2 className="animate-spin mx-auto" />}
@@ -83,7 +83,7 @@ const ExercisePage = () => {
                 {status === 'success' && exercise && (
                     <>
                         <p className="mb-6 opacity-70">
-                            {exercise.muscleGroup?.name ?? 'Senza gruppo'} · {exercise.sets} serie da {exercise.reps} ripetizioni · {exercise.weightKg === 0 ? 'corpo libero' : `${exercise.weightKg} kg`}
+                            {exercise.muscleGroup?.name || 'Senza gruppo'} · {exercise.sets} serie da {exercise.reps} ripetizioni · {exercise.weightKg === 0 ? 'corpo libero' : `${exercise.weightKg} kg`}
                         </p>
                         <ExerciseForm
                             muscleGroups={muscleGroups}
