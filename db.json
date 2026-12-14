@@ -1,0 +1,123 @@
+{
+  "muscleGroups": [
+    {
+      "id": "1",
+      "name": "Petto"
+    },
+    {
+      "id": "2",
+      "name": "Schiena"
+    },
+    {
+      "id": "3",
+      "name": "Gambe"
+    },
+    {
+      "id": "4",
+      "name": "Spalle"
+    },
+    {
+      "id": "5",
+      "name": "Braccia"
+    }
+  ],
+  "exercises": [
+    {
+      "name": "Panca piana",
+      "sets": 4,
+      "reps": 8,
+      "weightKg": 60,
+      "muscleGroupId": "1",
+      "id": "1"
+    },
+    {
+      "id": "2",
+      "name": "Croci con manubri",
+      "sets": 3,
+      "reps": 12,
+      "weightKg": 14,
+      "muscleGroupId": "1"
+    },
+    {
+      "id": "3",
+      "name": "Trazioni alla sbarra",
+      "sets": 4,
+      "reps": 6,
+      "weightKg": 0,
+      "muscleGroupId": "2"
+    },
+    {
+      "id": "4",
+      "name": "Rematore con bilanciere",
+      "sets": 4,
+      "reps": 10,
+      "weightKg": 50,
+      "muscleGroupId": "2"
+    },
+    {
+      "id": "5",
+      "name": "Lat machine",
+      "sets": 3,
+      "reps": 12,
+      "weightKg": 45,
+      "muscleGroupId": "2"
+    },
+    {
+      "id": "6",
+      "name": "Squat",
+      "sets": 4,
+      "reps": 8,
+      "weightKg": 80,
+      "muscleGroupId": "3"
+    },
+    {
+      "id": "7",
+      "name": "Affondi",
+      "sets": 3,
+      "reps": 10,
+      "weightKg": 16,
+      "muscleGroupId": "3"
+    },
+    {
+      "id": "8",
+      "name": "Leg press",
+      "sets": 4,
+      "reps": 12,
+      "weightKg": 120,
+      "muscleGroupId": "3"
+    },
+    {
+      "id": "9",
+      "name": "Military press",
+      "sets": 4,
+      "reps": 8,
+      "weightKg": 35,
+      "muscleGroupId": "4"
+    },
+    {
+      "id": "10",
+      "name": "Alzate laterali",
+      "sets": 3,
+      "reps": 15,
+      "weightKg": 8,
+      "muscleGroupId": "4"
+    },
+    {
+      "id": "11",
+      "name": "Curl con bilanciere",
+      "sets": 3,
+      "reps": 10,
+      "weightKg": 25,
+      "muscleGroupId": "5"
+    },
+    {
+      "id": "12",
+      "name": "French press",
+      "sets": 3,
+      "reps": 10,
+      "weightKg": 20,
+      "muscleGroupId": "5"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
