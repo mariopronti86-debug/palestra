@@ -9,48 +9,78 @@ import type { Exercise } from "../data/exercise";
 import { useWorkout } from "../context/WorkoutContext";
 import { env } from "../utils/env";
 
-const placeholder: Exercise = { id: "", name: "", sets: 0, reps: 0, weightKg: 0, muscleGroupId: "" };
+const placeholder: Exercise = {
+  id: "",
+  name: "",
+  sets: 0,
+  reps: 0,
+  weightKg: 0,
+  muscleGroupId: ""
+};
 
 type Status = 'loading' | 'error' | 'success';
 
 function HomePage() {
   const { exercises, setExercises, workout, setWorkout } = useWorkout();
-  const [status, setStatus] = useState<Status>('loading');
+
+  const [status, setStatus] = useState<Status>(
+    exercises.length ? 'success' : 'loading'
+  );
+
   const [actionError, setActionError] = useState("");
+
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+
   const debounce = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // la ricerca sta anche nell'indirizzo (?search=): copiando il link si riapre la stessa lista
+  // La ricerca sta anche nell'indirizzo
   const searchValue = searchParams.get('search') || "";
   const [search, setSearch] = useState(searchValue);
 
-  useEffect(() => {
-    document.title = "Palestra"
-  }, [])
+  // Ricorda l'ultima ricerca
+  const previousSearch = useRef(search);
 
-  // la ricerca la fa il server: aspetto 300ms da quando smetto di scrivere, poi chiedo la lista
+  useEffect(() => {
+    document.title = "Palestra";
+  }, []);
+
+  // La ricerca aspetta 300ms prima di interrogare il server
   useEffect(() => {
     clearTimeout(debounce.current);
+
+    const searchChanged = previousSearch.current !== search;
+    previousSearch.current = search;
+
     debounce.current = setTimeout(() => {
-      handleSearch()
+      handleSearch(searchChanged);
     }, 300);
+
     return () => clearTimeout(debounce.current);
-  }, [search])
+  }, [search]);
 
-
-  async function handleSearch() {
-    // replace: non riempie la cronologia del browser a ogni lettera
+  async function handleSearch(showLoading = true) {
+    // Aggiorna l'indirizzo senza riempire la cronologia
     setSearchParams(search ? { search } : {}, { replace: true });
-    setStatus('loading');
+
+    if (showLoading) {
+      setStatus('loading');
+    }
+
     try {
       const where = { name: { contains: search } };
-      const res = await fetch(`${env.backendUrl}/exercises?_embed=muscleGroup&_where=${encodeURIComponent(JSON.stringify(where))}`);
-      // fetch lancia solo se il server è spento: con 404/500 lancio io
+
+      const res = await fetch(
+        `${env.backendUrl}/exercises?_embed=muscleGroup&_where=${encodeURIComponent(JSON.stringify(where))}`
+      );
+
       if (!res.ok) throw new Error();
+
       const data = await res.json();
+
       setExercises(data);
       setStatus('success');
+
     } catch {
       setStatus('error');
     }
@@ -58,22 +88,34 @@ function HomePage() {
 
   async function onDeleteExercise(id: string) {
     setActionError("");
+
     try {
-      const res = await fetch(`${env.backendUrl}/exercises/${id}`,
-        { method: 'DELETE' });
+      const res = await fetch(
+        `${env.backendUrl}/exercises/${id}`,
+        { method: 'DELETE' }
+      );
+
       if (!res.ok) throw new Error();
-      setExercises(prev => prev.filter(exercise => exercise.id !== id));
-      setWorkout(prev => prev.filter(exercise => exercise.id !== id));
+
+      setExercises(prev =>
+        prev.filter(exercise => exercise.id !== id)
+      );
+
+      setWorkout(prev =>
+        prev.filter(exercise => exercise.id !== id)
+      );
+
     } catch {
       setActionError("Eliminazione non riuscita, riprova.");
     }
   }
 
   function onToggleWorkout(exercise: Exercise) {
-    // se c'è già lo tolgo, altrimenti lo aggiungo: lo stesso esercizio non entra due volte
-    setWorkout(prev => prev.some(ex => ex.id === exercise.id)
-      ? prev.filter(ex => ex.id !== exercise.id)
-      : [...prev, exercise]
+    // Se l'esercizio è già presente lo rimuove, altrimenti lo aggiunge
+    setWorkout(prev =>
+      prev.some(ex => ex.id === exercise.id)
+        ? prev.filter(ex => ex.id !== exercise.id)
+        : [...prev, exercise]
     );
   }
 
@@ -83,7 +125,11 @@ function HomePage() {
 
         <div className="flex items-center justify-between mb-8">
           <h1 className="font-bold text-4xl">Esercizi</h1>
-          {status === 'loading' && !!exercises.length && <Loader2 className="animate-spin" />}
+
+          {status === 'loading' && !!exercises.length && (
+            <Loader2 className="animate-spin" />
+          )}
+
           <Link to="/exercise/new">
             <Button>
               <Plus /> Aggiungi
@@ -99,9 +145,14 @@ function HomePage() {
           placeholder="Cerca per nome..."
         />
 
-        {actionError && <p className="text-red-500 font-semibold mb-4">{actionError}</p>}
+        {actionError && (
+          <p className="text-red-500 font-semibold mb-4">
+            {actionError}
+          </p>
+        )}
 
         <div className="flex flex-col gap-4">
+
           {status === 'loading' && !exercises.length && (
             <AutoSkeleton loading>
               <ExerciseRow exercise={placeholder} groupName="" />
@@ -112,11 +163,18 @@ function HomePage() {
           )}
 
           {status === 'error' && (
-            <ErrorBox message="Non riesco a caricare gli esercizi." onRetry={handleSearch} />
+            <ErrorBox
+              message="Non riesco a caricare gli esercizi."
+              onRetry={handleSearch}
+            />
           )}
 
           {status === 'success' && !exercises.length && (
-            <p>{search ? "Nessun esercizio con questo nome." : "Non ci sono esercizi!"}</p>
+            <p>
+              {search
+                ? "Nessun esercizio con questo nome."
+                : "Non ci sono esercizi!"}
+            </p>
           )}
 
           {status !== 'error' && exercises.map(exercise =>
@@ -130,11 +188,11 @@ function HomePage() {
               onDelete={() => onDeleteExercise(exercise.id)}
             />
           )}
-        </div>
 
+        </div>
       </div>
     </section>
-  )
+  );
 }
 
-export default HomePage
+export default HomePage;
